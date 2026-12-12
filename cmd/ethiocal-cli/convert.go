@@ -50,7 +50,7 @@ var gtoeCmd = &cobra.Command{
 			return
 		}
 
-		etDate, err := dateconverter.Ethiopian(year, month, day)
+		etYear, etMonth, etDay, err := dateconverter.EthiopianDate(year, month, day)
 		if err != nil {
 			fmt.Println("Error converting date:", err)
 			return
@@ -58,10 +58,10 @@ var gtoeCmd = &cobra.Command{
 
 		fmt.Printf("\nGregorian Date: %s\n", gregorianLong(year, month, day))
 		fmt.Printf("  %04d-%02d-%02d\n", year, month, day)
-		if long, err := dateconverter.FormatEthiopian(etDate.Year(), int(etDate.Month()), etDate.Day()); err == nil {
+		if long, err := dateconverter.FormatEthiopian(etYear, etMonth, etDay); err == nil {
 			fmt.Println("Converted Ethiopian Date:", long)
 		}
-		fmt.Println(" ", etDate.Format("2006-01-02"))
+		fmt.Printf("  %04d-%02d-%02d\n", etYear, etMonth, etDay)
 	},
 }
 

@@ -92,8 +92,8 @@ func newConverterTab() fyne.CanvasObject {
 
 	// Default to the current Ethiopian date; fall back to year 1 if conversion fails.
 	etY, etM, etD := 1, 1, 1
-	if etDate, err := dateconverter.Ethiopian(now.Year(), int(now.Month()), now.Day()); err == nil {
-		etY, etM, etD = etDate.Year(), int(etDate.Month()), etDate.Day()
+	if y, m, d, err := dateconverter.EthiopianDate(now.Year(), int(now.Month()), now.Day()); err == nil {
+		etY, etM, etD = y, m, d
 	}
 
 	ethCal := newEthCalendar(etY, etM, etD, func(_, _, _ int) { errorLabel.Hide() })
@@ -176,17 +176,17 @@ func newConverterTab() fyne.CanvasObject {
 		errorLabel.Hide()
 
 		if gregToEth {
-			etDate, err := dateconverter.Ethiopian(gregYear, gregMonth, gregDay)
+			etYear, etMonth, etDay, err := dateconverter.EthiopianDate(gregYear, gregMonth, gregDay)
 			if err != nil {
 				showErr("Error: " + err.Error())
 				return
 			}
-			long, err := dateconverter.FormatEthiopian(etDate.Year(), int(etDate.Month()), etDate.Day())
+			long, err := dateconverter.FormatEthiopian(etYear, etMonth, etDay)
 			if err != nil {
 				showErr("Error: " + err.Error())
 				return
 			}
-			showResult("Ethiopian Date", etDate.Format("2006-01-02"), long)
+			showResult("Ethiopian Date", fmt.Sprintf("%04d-%02d-%02d", etYear, etMonth, etDay), long)
 			return
 		}
 
