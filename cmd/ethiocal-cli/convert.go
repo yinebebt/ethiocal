@@ -87,7 +87,7 @@ var etogCmd = &cobra.Command{
 			fmt.Println("\nEthiopian Date:", long)
 		}
 		fmt.Printf("  %04d-%02d-%02d\n", year, month, day)
-		fmt.Println("Converted Gregorian Date:", dateconverter.FormatGregorian(gregDate))
+		fmt.Println("Converted Gregorian Date:", gregorianLong(gregDate.Year(), int(gregDate.Month()), gregDate.Day()))
 		fmt.Println(" ", gregDate.Format("2006-01-02"))
 	},
 }
