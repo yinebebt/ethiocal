@@ -28,9 +28,14 @@ func FormatEthiopian(year, month, day int) (string, error) {
 	if !isValidEthiopian(year, month, day) {
 		return "", fmt.Errorf("not a valid Ethiopian date")
 	}
-	g, err := Gregorian(year, month, day)
-	if err != nil {
-		return "", err
-	}
-	return fmt.Sprintf("%s %d፣ %d (%s)", ethMonthNames[month-1], day, year, ethWeekdayNames[g.Weekday()]), nil
+	return fmt.Sprintf("%s %d፣ %d (%s)", ethMonthNames[month-1], day, year, ethWeekdayNames[ethiopianWeekday(year, month, day)]), nil
+}
+
+// ethiopianWeekday counts the weekday from the Ethiopian date itself. The
+// time.Time from Gregorian holds a Julian date before 1582, and Go would
+// read it as a Gregorian date, so its Weekday is wrong there.
+func ethiopianWeekday(year, month, day int) time.Weekday {
+	// Julian day number; Meskerem 1, 1 E.C. is JDN 1724221.
+	jdn := 1724220 + 365*(year-1) + year/4 + 30*(month-1) + day
+	return time.Weekday((jdn + 1) % 7)
 }

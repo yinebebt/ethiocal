@@ -247,3 +247,61 @@ func TestEthiopianDate_roundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestGregorian_julianWholeYear(t *testing.T) {
+	t.Parallel()
+
+	// Before Tikimt 8, 1575 (15 Oct 1582) the whole Ethiopian year is a
+	// Julian date, not only Meskerem 1 to Tikimt 7.
+	pairs := []struct{ ey, em, ed, gy, gm, gd int }{
+		{1573, 2, 7, 1580, 10, 4},
+		{1573, 2, 8, 1580, 10, 5},
+		{1573, 5, 6, 1581, 1, 1},
+		{1574, 13, 5, 1582, 8, 28},
+		{1492, 7, 5, 1500, 3, 1},
+		{1, 13, 5, 9, 8, 28},
+	}
+	for _, tt := range pairs {
+		got, err := Gregorian(tt.ey, tt.em, tt.ed)
+		if err != nil {
+			t.Errorf("Gregorian(%d, %d, %d): %v", tt.ey, tt.em, tt.ed, err)
+			continue
+		}
+		if want := time.Date(tt.gy, time.Month(tt.gm), tt.gd, 0, 0, 0, 0, time.UTC); !got.Equal(want) {
+			t.Errorf("Gregorian(%d, %d, %d): got %v, want %v", tt.ey, tt.em, tt.ed, got.Format("2006-01-02"), want.Format("2006-01-02"))
+		}
+	}
+}
+
+func TestGregorian_julianRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	// Gregorian must undo EthiopianDate for every Julian day up to the reform.
+	monthDays := []int{0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+	for y := 1501; y <= 1582; y++ {
+		for m := 1; m <= 12; m++ {
+			days := monthDays[m]
+			if m == 2 && y%4 == 0 {
+				days = 29
+			}
+			for d := 1; d <= days; d++ {
+				if y == 1582 && (m > 10 || (m == 10 && d > 4)) {
+					return
+				}
+				ey, em, ed, err := EthiopianDate(y, m, d)
+				if err != nil {
+					t.Errorf("EthiopianDate(%04d-%02d-%02d): %v", y, m, d, err)
+					continue
+				}
+				got, err := Gregorian(ey, em, ed)
+				if err != nil {
+					t.Errorf("Gregorian(%d, %d, %d) from Julian %04d-%02d-%02d: %v", ey, em, ed, y, m, d, err)
+					continue
+				}
+				if got.Year() != y || int(got.Month()) != m || got.Day() != d {
+					t.Errorf("EthiopianDate(%04d-%02d-%02d) = %d-%d-%d, but Gregorian gives %s", y, m, d, ey, em, ed, got.Format("2006-01-02"))
+				}
+			}
+		}
+	}
+}

@@ -24,16 +24,20 @@ func Gregorian(year, month, date int) (time.Time, error) {
 	gregorianMonths := []int{0, 30, 31, 30, 31, 31, 28,
 		31, 30, 31, 30, 31, 31, 30}
 
-	//if next gregorian year is leap year, February has 29 days.
+	// calculate number of days up to that date
+	until := ((month - 1) * 30) + date
+	// ET 1575 == GC 1582, Julian/Gregorian switch: the result is a Julian
+	// date before Tikimt 8, 1575 (15 Oct 1582).
+	julian := year < 1575 || (year == 1575 && until <= 37)
+
+	//if next gregorian year is leap year, February has 29 days: every
+	//fourth year in a Julian year, else the Gregorian rule.
 	nextYear := gregorianYear + 1
-	if (nextYear%4 == 0 && nextYear%100 != 0) || nextYear%400 == 0 {
+	if (julian && nextYear%4 == 0) || (nextYear%4 == 0 && nextYear%100 != 0) || nextYear%400 == 0 {
 		gregorianMonths[6] = 29
 	}
 
-	// calculate number of days up to that date
-	until := ((month - 1) * 30) + date
-	// ET 1575 == GC 1582, Julian/Gregorian switch.
-	if until <= 37 && year <= 1575 {
+	if julian {
 		until += 28
 		gregorianMonths[0] = 31
 		// The Julian new year is a day later after an Ethiopian leap year;

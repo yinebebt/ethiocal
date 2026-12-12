@@ -37,3 +37,15 @@ func TestFormatEthiopian(t *testing.T) {
 		t.Errorf("FormatEthiopian from conversion: got %q want %q", got, want)
 	}
 }
+
+func TestFormatEthiopian_julianWeekday(t *testing.T) {
+	// Meskerem 10, 1573 is Julian 7 Sep 1580, a Wednesday.
+	got, err := FormatEthiopian(1573, 1, 10)
+	if err != nil {
+		t.Fatalf("FormatEthiopian: %v", err)
+	}
+	want := "መስከረም 10፣ 1573 (ረቡዕ)"
+	if got != want {
+		t.Errorf("FormatEthiopian: got %q want %q", got, want)
+	}
+}
