@@ -9,8 +9,9 @@ import (
 // Ethiopian converts a Gregorian date to an Ethiopian date, returned as a time.Time.
 //
 // A time.Time cannot hold Pagume (month 13), Tikimt 30, or Tikimt 29 in most
-// years, so Ethiopian returns an error for those days. EthiopianDate works
-// for every day.
+// years, so Ethiopian returns an error for those days.
+//
+// Deprecated: Use EthiopianDate, which works for every day.
 func Ethiopian(year, month, date int) (time.Time, error) {
 	ethYear, ethMonth, ethDay, err := EthiopianDate(year, month, date)
 	if err != nil {
