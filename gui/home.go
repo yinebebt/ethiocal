@@ -79,9 +79,9 @@ func newHomeTab() fyne.CanvasObject {
 
 	etY, etM, etD := 1, 1, 1
 	etLong := ""
-	if et, err := dateconverter.Ethiopian(now.Year(), int(now.Month()), now.Day()); err == nil {
-		etY, etM, etD = et.Year(), int(et.Month()), et.Day()
-		etLong, _ = dateconverter.FormatEthiopian(et.Year(), int(et.Month()), et.Day())
+	if y, m, d, err := dateconverter.EthiopianDate(now.Year(), int(now.Month()), now.Day()); err == nil {
+		etY, etM, etD = y, m, d
+		etLong, _ = dateconverter.FormatEthiopian(y, m, d)
 	}
 
 	brand := accentHeading("Ethiocal")

@@ -22,11 +22,11 @@ func fmtDateNamed(d bahirehasab.Date) string {
 
 func currentEthiopianYear() int {
 	now := time.Now()
-	etDate, err := dateconverter.Ethiopian(now.Year(), int(now.Month()), now.Day())
+	etYear, _, _, err := dateconverter.EthiopianDate(now.Year(), int(now.Month()), now.Day())
 	if err != nil {
 		return 2017 // safe fallback; 2017 E.C. ≈ 2024/2025 G.C.
 	}
-	return etDate.Year()
+	return etYear
 }
 
 // festEntry is one row in the festival list: a name and its formatted date.

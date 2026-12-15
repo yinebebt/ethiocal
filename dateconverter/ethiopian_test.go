@@ -83,6 +83,9 @@ func TestInvalid(t *testing.T) {
 	if _, err := Gregorian(2016, 13, 6); err == nil {
 		t.Error("pagume 6 non-leap")
 	}
+	if _, _, _, err := EthiopianDate(7, 1, 1); err == nil {
+		t.Error("before Ethiopian year 1")
+	}
 }
 
 func TestGregorian_yearsDivisibleByFour(t *testing.T) {
@@ -194,6 +197,53 @@ func TestEthiopian_julian(t *testing.T) {
 		}
 		if want := time.Date(tt.ey, time.Month(tt.em), tt.ed, 0, 0, 0, 0, time.UTC); !got.Equal(want) {
 			t.Errorf("Ethiopian(%d, %d, %d): got %v, want %v", tt.gy, tt.gm, tt.gd, got.Format("2006-01-02"), want.Format("2006-01-02"))
+		}
+	}
+}
+
+func TestEthiopianDate_pagumeAndTikimt(t *testing.T) {
+	t.Parallel()
+
+	// A time.Time cannot hold Pagume (month 13), Tikimt 30, or Tikimt 29 in
+	// most years, so these days only work through EthiopianDate.
+	pairs := []struct{ gy, gm, gd, ey, em, ed int }{
+		{2024, 9, 6, 2016, 13, 1},
+		{2024, 9, 10, 2016, 13, 5},
+		{2023, 9, 11, 2015, 13, 6},
+		{2024, 11, 8, 2017, 2, 29},
+		{2024, 11, 9, 2017, 2, 30},
+		{2025, 11, 8, 2018, 2, 29},
+		{2025, 2, 2, 2017, 5, 25},
+	}
+	for _, tt := range pairs {
+		ey, em, ed, err := EthiopianDate(tt.gy, tt.gm, tt.gd)
+		if err != nil {
+			t.Errorf("EthiopianDate(%d, %d, %d): %v", tt.gy, tt.gm, tt.gd, err)
+			continue
+		}
+		if ey != tt.ey || em != tt.em || ed != tt.ed {
+			t.Errorf("EthiopianDate(%d, %d, %d): got %d-%d-%d, want %d-%d-%d", tt.gy, tt.gm, tt.gd, ey, em, ed, tt.ey, tt.em, tt.ed)
+		}
+	}
+}
+
+func TestEthiopianDate_roundTrip(t *testing.T) {
+	t.Parallel()
+
+	// Every day must come back as the same day through Gregorian.
+	for day := time.Date(1900, 1, 1, 0, 0, 0, 0, time.UTC); day.Year() <= 2100; day = day.AddDate(0, 0, 1) {
+		ey, em, ed, err := EthiopianDate(day.Year(), int(day.Month()), day.Day())
+		if err != nil {
+			t.Errorf("EthiopianDate(%s): %v", day.Format("2006-01-02"), err)
+			continue
+		}
+		got, err := Gregorian(ey, em, ed)
+		if err != nil {
+			t.Errorf("Gregorian(%d, %d, %d) from %s: %v", ey, em, ed, day.Format("2006-01-02"), err)
+			continue
+		}
+		if !got.Equal(day) {
+			t.Errorf("EthiopianDate(%s) = %d-%d-%d, but Gregorian gives %s", day.Format("2006-01-02"), ey, em, ed, got.Format("2006-01-02"))
 		}
 	}
 }

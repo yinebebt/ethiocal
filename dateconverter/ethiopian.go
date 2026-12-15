@@ -7,7 +7,27 @@ import (
 )
 
 // Ethiopian converts a Gregorian date to an Ethiopian date, returned as a time.Time.
+//
+// A time.Time cannot hold Pagume (month 13), Tikimt 30, or Tikimt 29 in most
+// years, so Ethiopian returns an error for those days.
+//
+// Deprecated: Use EthiopianDate, which works for every day.
 func Ethiopian(year, month, date int) (time.Time, error) {
+	ethYear, ethMonth, ethDay, err := EthiopianDate(year, month, date)
+	if err != nil {
+		return time.Time{}, err
+	}
+	dateResult := fmt.Sprintf("%04d-%02d-%02d", ethYear, ethMonth, ethDay)
+	res, err := time.Parse("2006-01-02", dateResult)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("unable to parse converted date %q: %w", dateResult, err)
+	}
+	return res, nil
+}
+
+// EthiopianDate converts a Gregorian date to an Ethiopian year, month and
+// day. Month 13 is Pagume.
+func EthiopianDate(year, month, date int) (ethYear, ethMonth, ethDay int, err error) {
 	var december int
 	var ethiopianDate int
 
@@ -16,12 +36,12 @@ func Ethiopian(year, month, date int) (time.Time, error) {
 
 	julianLeapDay := julian && year%4 == 0 && month == 2 && date == 29
 	if !isValidGregorian(year, month, date) && !julianLeapDay {
-		return time.Time{}, errors.New("not a valid date")
+		return 0, 0, 0, errors.New("not a valid date")
 	}
 
 	// Dates between 5 and 14 of October 1582 are invalid (Gregorian reform gap).
 	if month == 10 && date >= 5 && date <= 14 && year == 1582 {
-		return time.Time{}, errors.New("invalid date: October 5-14, 1582 do not exist in the Gregorian calendar")
+		return 0, 0, 0, errors.New("invalid date: October 5-14, 1582 do not exist in the Gregorian calendar")
 	}
 
 	// Number of days in gregorian months starting with January (index 1)
@@ -95,10 +115,8 @@ func Ethiopian(year, month, date int) (time.Time, error) {
 	order := []int{0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1, 2, 3, 4, 5}
 	ethiopianMonth := order[m]
 
-	dateResult := fmt.Sprintf("%04d-%02d-%02d", ethiopianYear, ethiopianMonth, ethiopianDate)
-	res, err := time.Parse("2006-01-02", dateResult)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("unable to parse converted date %q: %w", dateResult, err)
+	if !isValidEthiopian(ethiopianYear, ethiopianMonth, ethiopianDate) {
+		return 0, 0, 0, fmt.Errorf("converted date %04d-%02d-%02d is not a valid Ethiopian date", ethiopianYear, ethiopianMonth, ethiopianDate)
 	}
-	return res, nil
+	return ethiopianYear, ethiopianMonth, ethiopianDate, nil
 }
