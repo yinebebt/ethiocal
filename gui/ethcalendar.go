@@ -68,11 +68,7 @@ func (c *ethCalendar) object() fyne.CanvasObject {
 // firstWeekday returns the weekday column (Sunday == 0) of day 1, used to
 // left-pad the grid so dates line up under their weekday.
 func (c *ethCalendar) firstWeekday() int {
-	g, err := dateconverter.Gregorian(c.year, c.month, 1)
-	if err != nil {
-		return 0
-	}
-	return int(g.Weekday())
+	return int(dateconverter.Weekday(c.year, c.month, 1))
 }
 
 // rebuild regenerates the grid for the current year/month and highlights the

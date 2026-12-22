@@ -305,3 +305,51 @@ func TestGregorian_julianRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestGregorianDate_julianCenturyLeapDay(t *testing.T) {
+	t.Parallel()
+
+	// Julian 1500 is a leap year: Megabit 4, 1492 is 1500-02-29, which a
+	// time.Time cannot hold.
+	gy, gm, gd, err := GregorianDate(1492, 7, 4)
+	if err != nil {
+		t.Fatalf("GregorianDate(1492, 7, 4): %v", err)
+	}
+	if gy != 1500 || gm != 2 || gd != 29 {
+		t.Errorf("GregorianDate(1492, 7, 4) = %d-%d-%d, want 1500-2-29", gy, gm, gd)
+	}
+}
+
+func TestGregorianDate_julianRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	// GregorianDate must undo EthiopianDate for every Julian day, century
+	// leap days too.
+	monthDays := []int{0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+	for y := 9; y <= 1582; y++ {
+		for m := 1; m <= 12; m++ {
+			days := monthDays[m]
+			if m == 2 && y%4 == 0 {
+				days = 29
+			}
+			for d := 1; d <= days; d++ {
+				if y == 1582 && (m > 10 || (m == 10 && d > 4)) {
+					return
+				}
+				ey, em, ed, err := EthiopianDate(y, m, d)
+				if err != nil {
+					t.Errorf("EthiopianDate(%04d-%02d-%02d): %v", y, m, d, err)
+					continue
+				}
+				gy, gm, gd, err := GregorianDate(ey, em, ed)
+				if err != nil {
+					t.Errorf("GregorianDate(%d, %d, %d) from Julian %04d-%02d-%02d: %v", ey, em, ed, y, m, d, err)
+					continue
+				}
+				if gy != y || gm != m || gd != d {
+					t.Errorf("EthiopianDate(%04d-%02d-%02d) = %d-%d-%d, but GregorianDate gives %04d-%02d-%02d", y, m, d, ey, em, ed, gy, gm, gd)
+				}
+			}
+		}
+	}
+}

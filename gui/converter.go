@@ -190,12 +190,12 @@ func newConverterTab() fyne.CanvasObject {
 			return
 		}
 
-		gregDate, err := dateconverter.Gregorian(ethCal.year, ethCal.month, ethCal.day)
+		gYear, gMonth, gDay, err := dateconverter.GregorianDate(ethCal.year, ethCal.month, ethCal.day)
 		if err != nil {
 			showErr("Error: " + err.Error())
 			return
 		}
-		showResult("Gregorian Date", gregDate.Format("2006-01-02"), dateconverter.FormatGregorian(gregDate))
+		showResult("Gregorian Date", fmt.Sprintf("%04d-%02d-%02d", gYear, gMonth, gDay), dateconverter.FormatGregorianDate(gYear, gMonth, gDay))
 	})
 	convertBtn.Importance = widget.HighImportance
 

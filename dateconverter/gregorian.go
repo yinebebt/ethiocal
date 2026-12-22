@@ -7,11 +7,33 @@ import (
 )
 
 // Gregorian converts an Ethiopian date to a Gregorian date, returned as a time.Time.
+//
+// Before 15 Oct 1582 the result is a Julian date, which a time.Time cannot
+// hold well: it has the wrong weekday, and Julian Feb 29 of a century year
+// (1500-02-29) is an error.
+//
+// Deprecated: Use GregorianDate, which works for every day.
 func Gregorian(year, month, date int) (time.Time, error) {
+	gYear, gMonth, gDay, err := GregorianDate(year, month, date)
+	if err != nil {
+		return time.Time{}, err
+	}
+	dateResult := fmt.Sprintf("%04d-%02d-%02d", gYear, gMonth, gDay)
+	res, err := time.Parse("2006-01-02", dateResult)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("unable to parse converted date %q: %w", dateResult, err)
+	}
+	return res, nil
+}
+
+// GregorianDate converts an Ethiopian date to a Gregorian year, month and
+// day. Before 15 Oct 1582 the result is a Julian date; FormatGregorianDate
+// gives it the right weekday.
+func GregorianDate(year, month, date int) (gYear, gMonth, gDay int, err error) {
 	var gregorianDate int
 
 	if !isValidEthiopian(year, month, date) {
-		return time.Time{}, errors.New("not a valid date")
+		return 0, 0, 0, errors.New("not a valid date")
 	}
 	// Ethiopian new year in Gregorian calendar
 	newYearDay := startDayOfEthiopian(year)
@@ -69,10 +91,5 @@ func Gregorian(year, month, date int) (time.Time, error) {
 	order := []int{8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9}
 	gregorianMonth := order[m]
 
-	dateResult := fmt.Sprintf("%04d-%02d-%02d", gregorianYear, gregorianMonth, gregorianDate)
-	res, err := time.Parse("2006-01-02", dateResult)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("unable to parse converted date %q: %w", dateResult, err)
-	}
-	return res, nil
+	return gregorianYear, gregorianMonth, gregorianDate, nil
 }
