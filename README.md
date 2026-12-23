@@ -104,7 +104,7 @@ festival, err := bahirehasab.NewFestival(2017)
 etYear, etMonth, etDay, err := dateconverter.EthiopianDate(2025, 2, 2)
 
 // Ethiopian → Gregorian
-gregDate, err := dateconverter.Gregorian(2017, 5, 25)
+gYear, gMonth, gDay, err := dateconverter.GregorianDate(2017, 5, 25)
 ```
 
 ## License
